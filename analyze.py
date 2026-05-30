@@ -1,11 +1,11 @@
-#!/Users/utente/micromamba/bin/python3
+#!/usr/bin/env python3
+import io
 import json
 import base64
-import random
 from pathlib import Path
+from PIL import Image
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 from matplotlib.gridspec import GridSpec
 
 RESULTS_FILE = Path(__file__).parent / "raw_results.json"
@@ -78,20 +78,24 @@ for bar, val in zip(bars, fn_rates):
                 f"{val:.0f}%", ha="center", va="bottom", color="white", fontsize=10, fontweight="bold")
 ax_fn.set_xticklabels(CLASSES, color="white")
 
-# confidence box plot
-conf_data = [stats[c]["confidences"] for c in CLASSES]
-conf_data_nonempty = [(c if c else [0]) for c in conf_data]
-bp = ax_conf.boxplot(conf_data_nonempty, labels=CLASSES, patch_artist=True,
-                     medianprops=dict(color="white", linewidth=2))
-for patch, cls in zip(bp["boxes"], CLASSES):
-    patch.set_facecolor(COLORS[cls])
-    patch.set_alpha(0.7)
-for element in ["whiskers", "caps", "fliers"]:
-    for item in bp[element]:
-        item.set_color("#888")
+# confidence box plot — only classes with real detections
+conf_classes = [c for c in CLASSES if stats[c]["confidences"]]
+conf_data = [stats[c]["confidences"] for c in conf_classes]
+if conf_data:
+    bp = ax_conf.boxplot(conf_data, tick_labels=conf_classes, patch_artist=True,
+                         medianprops=dict(color="white", linewidth=2))
+    for patch, cls in zip(bp["boxes"], conf_classes):
+        patch.set_facecolor(COLORS[cls])
+        patch.set_alpha(0.7)
+    for element in ["whiskers", "caps", "fliers"]:
+        for item in bp[element]:
+            item.set_color("#888")
+    ax_conf.set_xticklabels(conf_classes, color="white")
+else:
+    ax_conf.text(0.5, 0.5, "no detections", ha="center", va="center",
+                 color="#888", transform=ax_conf.transAxes)
 ax_conf.set_title("Confidence Score (when detected)", color="white", fontsize=11, pad=8)
 ax_conf.set_ylim(0, 1)
-ax_conf.set_xticklabels(CLASSES, color="white")
 ax_conf.axhline(0.5, color="#555", linestyle="--", linewidth=0.8)
 
 # mask size scatter
@@ -162,10 +166,7 @@ if sample:
     for i, (ax, entry) in enumerate(zip(axes.flat, sample)):
         ax.set_facecolor("#1a1a1a")
         img_b64 = entry["result"]["data"][0]["annotated_image"]
-        img_bytes = base64.b64decode(img_b64)
-        import io
-        from PIL import Image
-        img = Image.open(io.BytesIO(img_bytes))
+        img = Image.open(io.BytesIO(base64.b64decode(img_b64)))
         ax.imshow(img)
         preds = entry["result"]["data"][0]["predictions"]["predictions"]
         conf = preds[0]["confidence"] if preds else 0

@@ -45,8 +45,10 @@ Plots are saved to `plots/`.
 | Class | Processed | Detected | Detection Rate | FN Rate | Mean Confidence |
 |-------|-----------|----------|---------------|---------|-----------------|
 | glioma | 50 | 13 | **26%** | 74% | 0.626 |
-| meningioma | 39 | 1 | **3%** | 97% | 0.658 |
+| meningioma | 39 ¹ | 1 | **3%** | 97% | 0.658 |
 | pituitary | 50 | 0 | **0%** | 100% | — |
+
+¹ 11 images failed due to API rate limiting during the first run and were excluded.
 
 ![Overview dashboard](plots/overview.png)
 
@@ -56,15 +58,13 @@ Plots are saved to `plots/`.
 
 ## Analysis
 
-The numbers break down roughly as expected once you look at what each tumor type actually looks like on an MRI.
+The failure is uneven rather than uniformly bad. Glioma is the only class with any real signal: 13 detections out of 50 images. That matches the visual pattern in the sample outputs. Gliomas are often larger and higher-contrast than the other two classes, so the model at least has a chance to lock onto a visible region. Even there, performance is weak, and the detected mask sizes vary a lot (357–12,648 px²), which suggests the model is not responding consistently to the same kind of structure.
 
-Gliomas are the bulky ones — large, irregular masses that eat into surrounding tissue and show up with decent contrast. They're the closest thing in this dataset to a "normal" segmentation target, which probably explains why the model occasionally picks them up. Even then, 26% is not good, and the mask sizes were all over the place (357–12,648 px²), which tracks with how variable glioma morphology is.
+Meningioma mostly collapses to misses: 1 detection out of 39 processed images. In these scans the tumor is usually more localized and often sits near the outer boundary of the brain, where the model appears to confuse tumor structure with surrounding anatomy.
 
-Meningiomas were basically invisible to the model. They sit at the edge of the brain, rounded, well-defined — but that definition works against them here because they blend into the skull margin rather than popping out as a distinct region. One detection out of 39 images. Not much to say about that.
+Pituitary is the clearest failure case: 0 detections out of 50. These tumors are small and anatomically specific, so a general-purpose segmentation model has very little to work with unless it already carries some domain-specific prior.
 
-Pituitary tumors: zero detections. They're small, tucked into a specific spot at the base of the brain, and the signal difference from normal tissue is subtle. A model that has never seen medical imaging doesn't know where to look, and there's not enough visual contrast to trigger anything even by accident.
-
-The general pattern is that failure isn't uniform — it scales with how little the tumor resembles anything in a natural-image training set. That's not a surprising finding, but it's useful to see it laid out concretely across three different classes rather than just asserting it.
+The useful takeaway is not just that recall is low, but that it degrades by class in a way that tracks visual salience. The more the target looks like a large, separable region, the more often the model fires. Once that cue gets weaker, recall drops to nearly zero.
 
 ## License
 
@@ -94,7 +94,7 @@ If you use the dataset, please cite:
 ```
 brain_tumor_eval/
 ├── eval.py              # inference script (saves raw_results.json)
-├── rerun_pituitary.py   # retry script with backoff (used to recover from rate limiting)
+├── rerun_pituitary.py   # one-off retry script with backoff — use if a class batch fails with network errors
 ├── analyze.py           # analysis + plot generation
 ├── raw_results.json     # raw API responses (not committed)
 └── plots/
