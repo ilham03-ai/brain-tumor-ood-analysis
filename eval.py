@@ -6,12 +6,12 @@ import random
 from pathlib import Path
 from inference_sdk import InferenceHTTPClient
 
-API_KEY = "PRZAcqc5bEkVqQqW2iyK"
+API_KEY = os.environ["ROBOFLOW_API_KEY"]
 WORKSPACE = "ilhams-workspace-egi8y"
 WORKFLOW_ID = "general-segmentation-api"
-DATASET_PATH = Path("/Users/utente/Downloads/archive/Testing")
+DATASET_PATH = Path(os.environ.get("DATASET_PATH", "data/Testing"))
 TUMOR_CLASSES = ["glioma", "meningioma", "pituitary"]
-RESULTS_FILE = Path("/Users/utente/brain_tumor_eval/raw_results.json")
+RESULTS_FILE = Path(__file__).parent / "raw_results.json"
 SAMPLE_PER_CLASS = 50
 
 client = InferenceHTTPClient(

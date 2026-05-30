@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.gridspec import GridSpec
 
-RESULTS_FILE = Path("/Users/utente/brain_tumor_eval/raw_results.json")
-OUTPUT_DIR = Path("/Users/utente/brain_tumor_eval/plots")
+RESULTS_FILE = Path(__file__).parent / "raw_results.json"
+OUTPUT_DIR = Path(__file__).parent / "plots"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
 CLASSES = ["glioma", "meningioma", "pituitary"]

@@ -8,9 +8,16 @@ Systematic evaluation of a general-purpose segmentation model (Roboflow `general
 pip install inference-sdk matplotlib numpy pillow
 ```
 
+Set your Roboflow API key before running:
+
+```bash
+export ROBOFLOW_API_KEY=your_key_here
+export DATASET_PATH=/path/to/archive/Testing   # folder with glioma/ meningioma/ pituitary/ subdirs
+```
+
 ## Dataset
 
-[Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset) — 4 classes, 400 test images each.
+[Brain Tumor MRI Dataset](https://universe.roboflow.com/brain-tumor-jolxi/brain-tumor-detection-o0ggc) — 4 classes, 400 test images each.
 
 This project uses only the 3 tumor classes (glioma, meningioma, pituitary), 50 random samples each.
 
@@ -49,19 +56,15 @@ Plots are saved to `plots/`.
 
 ## Analysis
 
-The failure pattern is not random — it maps directly to the visual properties of each tumor type in MRI scans.
+The numbers break down roughly as expected once you look at what each tumor type actually looks like on an MRI.
 
-**Glioma (26% detection rate)**
-Gliomas are large, diffuse tumors that often occupy significant brain volume. Their irregular boundaries and strong contrast with surrounding tissue make them visually salient — closer to the kinds of "blob with clear edges" patterns a general-purpose segmentation model can latch onto. When detected, confidence scores ranged from 0.52 to 0.81 (mean 0.63), and mask sizes varied widely (357–12,648 px²), reflecting the heterogeneity of glioma morphology.
+Gliomas are the bulky ones — large, irregular masses that eat into surrounding tissue and show up with decent contrast. They're the closest thing in this dataset to a "normal" segmentation target, which probably explains why the model occasionally picks them up. Even then, 26% is not good, and the mask sizes were all over the place (357–12,648 px²), which tracks with how variable glioma morphology is.
 
-**Meningioma (3% detection rate)**
-Meningiomas grow from the meninges and tend to present as well-defined but smooth, rounded masses that can be hard to distinguish from normal anatomy at the edge of the brain. The model almost entirely misses them. Only 1 image out of 39 processed yielded a detection, suggesting the model finds no recognizable visual feature to segment.
+Meningiomas were basically invisible to the model. They sit at the edge of the brain, rounded, well-defined — but that definition works against them here because they blend into the skull margin rather than popping out as a distinct region. One detection out of 39 images. Not much to say about that.
 
-**Pituitary (0% detection rate)**
-Pituitary tumors are small, located in a specific anatomical region at the base of the brain, and often appear as subtle deviations from normal pituitary tissue. Zero detections across 50 images. A general-purpose model has no concept of anatomical location — it can only respond to visual contrast, and pituitary tumors simply don't produce enough of it.
+Pituitary tumors: zero detections. They're small, tucked into a specific spot at the base of the brain, and the signal difference from normal tissue is subtle. A model that has never seen medical imaging doesn't know where to look, and there's not enough visual contrast to trigger anything even by accident.
 
-**Key takeaway**
-This is classic out-of-distribution degradation: performance doesn't drop uniformly across classes, it drops *in proportion to how visually different each class is from the model's training distribution*. Gliomas happen to look vaguely like objects in natural images; pituitary tumors don't. This is why domain-specific models exist, and why evaluating a general model on a specialized domain is a useful diagnostic — not just "it fails" but *where* and *why* it fails.
+The general pattern is that failure isn't uniform — it scales with how little the tumor resembles anything in a natural-image training set. That's not a surprising finding, but it's useful to see it laid out concretely across three different classes rather than just asserting it.
 
 ## License
 
