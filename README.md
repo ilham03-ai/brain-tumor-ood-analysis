@@ -63,6 +63,29 @@ Pituitary tumors are small, located in a specific anatomical region at the base 
 **Key takeaway**
 This is classic out-of-distribution degradation: performance doesn't drop uniformly across classes, it drops *in proportion to how visually different each class is from the model's training distribution*. Gliomas happen to look vaguely like objects in natural images; pituitary tumors don't. This is why domain-specific models exist, and why evaluating a general model on a specialized domain is a useful diagnostic — not just "it fails" but *where* and *why* it fails.
 
+## License
+
+Dataset: [Public Domain CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## Citation
+
+If you use the dataset, please cite:
+
+```bibtex
+@misc{ brain-tumor-detection-o0ggc_dataset,
+  title = { brain tumor detection Dataset },
+  type = { Open Source Dataset },
+  author = { brain tumor },
+  howpublished = { \url{ https://universe.roboflow.com/brain-tumor-jolxi/brain-tumor-detection-o0ggc } },
+  url = { https://universe.roboflow.com/brain-tumor-jolxi/brain-tumor-detection-o0ggc },
+  journal = { Roboflow Universe },
+  publisher = { Roboflow },
+  year = { 2024 },
+  month = { jul },
+  note = { visited on 2026-05-29 },
+}
+```
+
 ## Project structure
 
 ```
